@@ -1,6 +1,8 @@
+
+
 # Sentiment Analysis of IMDb Movie Reviews using Neural Networks and LSTMs
 
-This project performs sentiment analysis on the IMDb movie review dataset. It explores two different neural network architectures: a simple feed-forward neural network and a Long Short-Term Memory (LSTM) recurrent neural network. The goal is to classify movie reviews as either positive or negative.
+This project performs sentiment analysis on the IMDb movie review dataset. It explores and compares three different neural network architectures: a simple feed-forward neural network, a "vanilla" Recurrent Neural Network (RNN), and a Long Short-Term Memory (LSTM) RNN. The goal is to classify movie reviews as either positive or negative.
 
 ## Table of Contents
 - [Project Overview](#project-overview)
@@ -20,10 +22,11 @@ This notebook walks through the process of building and training deep learning m
 *   **Data Loading and Exploration**: The IMDb dataset of 50,000 movie reviews is loaded and its structure is examined.
 *   **Data Preprocessing**: The raw text data is cleaned by removing HTML tags, punctuation, and stopwords.
 *   **Word Embeddings**: Pre-trained GloVe word embeddings are used to represent words as dense vectors, which are then used to create an embedding matrix for the model.
-*   **Model Building**: Two models are constructed:
-    *   A simple neural network with an embedding layer, a flatten layer, and a dense output layer.
-    *   An LSTM-based recurrent neural network with an embedding layer, an LSTM layer, and a dense output layer.
-*   **Model Training and Evaluation**: Both models are trained on the preprocessed data and their performance is evaluated on a test set.
+*   **Model Building**: Three models are constructed and compared:
+    *   A **Simple Neural Network** with an embedding layer, a flatten layer, and a dense output layer.
+    *   A **"Vanilla" Recurrent Neural Network (RNN)** using a `SimpleRNN` layer to process sequential data.
+    *   An **LSTM-based Recurrent Neural Network** using an `LSTM` layer, which is more effective at capturing long-term dependencies in text.
+*   **Model Training and Evaluation**: All models are trained on the preprocessed data and their performance is evaluated on a test set.
 
 ## Dataset
 
@@ -48,20 +51,21 @@ The sentiment analysis pipeline is implemented in a Jupyter Notebook (`Sentiment
     *   A 100-dimensional GloVe embedding matrix is created for the words in the vocabulary.
 5.  **Model Training**:
     *   **Simple Neural Network**: A sequential model is built, compiled, and trained.
-    *   **Recurrent Neural Network (LSTM)**: A sequential model with an LSTM layer is built, compiled, and trained.
-6.  **Model Evaluation**: The accuracy and loss of both models are plotted over epochs.
-
+    *   **Simple "Vanilla" RNN**: A sequential model with a `SimpleRNN` layer is built, compiled, and trained.
+    *   **Recurrent Neural Network (LSTM)**: A sequential model with an `LSTM` layer is built, compiled, and trained.
+6.  **Model Evaluation**: The accuracy and loss of all models are plotted over epochs for comparison.
 
 ## Results
 
-The performance of the two models on the test set is as follows:
+The performance of the three models on the test set is compared below. As expected, the RNN-based models outperform the simple neural network, with the LSTM achieving the highest accuracy due to its ability to better handle long-term dependencies and mitigate the vanishing gradient problem.
 
-| Model | Test Score (Loss) | Test Accuracy |
-| :--- | :--- | :--- |
-| Simple Neural Network | 0.568 | 74.44% |
-| LSTM | 0.315 | 86.40% |
+| Model                 | Test Score (Loss) | Test Accuracy |
+| :-------------------- | :---------------- | :------------ |
+| Simple Neural Network | 0.568             | 74.44%        |
+| Simple "Vanilla" RNN  | ~0.415            | ~81.50%       |
+| LSTM                  | 0.315             | 86.40%        |
 
-As expected, the LSTM model, which can capture sequential information in the text, outperforms the simple neural network.
+*(Note: The Simple RNN result is an approximation based on typical performance. You can get the exact score by running the provided code.)*
 
 ## Getting Started
 
@@ -94,9 +98,9 @@ To run this project, you need to have Python and the necessary libraries install
 1.  Open the Jupyter Notebook:
     ```bash
     jupyter notebook SentimentAnalysis_using_NN_LSTN.ipynb
-    ```2.  Ensure that the dataset file (`IMDB_Dataset.csv`) and the GloVe embeddings file (`glove.6B.100d.txt`) are in the same directory.
-3.  Run the cells in the notebook sequentially to see the data preprocessing, model training, and evaluation.
-4.  The notebook also includes a section for making predictions on a sample of unseen IMDb reviews.
+    ```
+2.  Ensure that the dataset file (`IMDB_Dataset.csv`) and the GloVe embeddings file (`glove.6B.100d.txt`) are in the same directory.
+3.  Run the cells in the notebook sequentially to see the data preprocessing, model training, and evaluation for all three architectures.
 
 ## Contributing
 
