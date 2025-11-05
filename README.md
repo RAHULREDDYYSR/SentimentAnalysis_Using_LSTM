@@ -1,107 +1,152 @@
+# Sentiment Analysis using Neural Networks (NN, SimpleRNN, LSTM, GRU)
 
-
-# Sentiment Analysis of IMDb Movie Reviews using Neural Networks and LSTMs
-
-This project performs sentiment analysis on the IMDb movie review dataset. It explores and compares three different neural network architectures: a simple feed-forward neural network, a "vanilla" Recurrent Neural Network (RNN), and a Long Short-Term Memory (LSTM) RNN. The goal is to classify movie reviews as either positive or negative.
-
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Dataset](#dataset)
-- [Implementation](#implementation)
-- [Results](#results)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-- [Usage](#usage)
-- [Contributing](#contributing)
-
-## Project Overview
-
-This notebook walks through the process of building and training deep learning models for sentiment analysis. The key steps include:
-
-*   **Data Loading and Exploration**: The IMDb dataset of 50,000 movie reviews is loaded and its structure is examined.
-*   **Data Preprocessing**: The raw text data is cleaned by removing HTML tags, punctuation, and stopwords.
-*   **Word Embeddings**: Pre-trained GloVe word embeddings are used to represent words as dense vectors, which are then used to create an embedding matrix for the model.
-*   **Model Building**: Three models are constructed and compared:
-    *   A **Simple Neural Network** with an embedding layer, a flatten layer, and a dense output layer.
-    *   A **"Vanilla" Recurrent Neural Network (RNN)** using a `SimpleRNN` layer to process sequential data.
-    *   An **LSTM-based Recurrent Neural Network** using an `LSTM` layer, which is more effective at capturing long-term dependencies in text.
-*   **Model Training and Evaluation**: All models are trained on the preprocessed data and their performance is evaluated on a test set.
+This project explores sentiment analysis on the IMDb movie review dataset using various neural network architectures, including a simple Neural Network (NN), a Simple Recurrent Neural Network (RNN), Long Short-Term Memory (LSTM), and Gated Recurrent Unit (GRU).
 
 ## Dataset
 
-The project utilizes the "IMDB Dataset of 50k Movie Reviews" which is available on Kaggle. This dataset contains 50,000 movie reviews evenly split into 25,000 positive and 25,000 negative reviews.
+The project utilizes the **IMDb Dataset of 50k Movie Reviews**, which is a popular benchmark dataset for binary sentiment classification.
 
-You can download the dataset from [here](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews).
+*   **Content**: It contains 50,000 movie reviews.
+*   **Structure**: The dataset is split into 25,000 reviews for training and 25,000 for testing.
+*   **Labels**: Each review is labeled as either "positive" or "negative".
 
-## Implementation
+The dataset can be downloaded from Kaggle: [IMDb Dataset of 50K Movie Reviews](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews).
 
-The sentiment analysis pipeline is implemented in a Jupyter Notebook (`SentimentAnalysis_using_NN_LSTN.ipynb`). The notebook is structured as follows:
+---
 
-1.  **Importing Libraries**: Essential libraries such as pandas, numpy, re, nltk, tensorflow, and scikit-learn are imported.
-2.  **Loading the Dataset**: The IMDb dataset is loaded from a CSV file.
-3.  **Data Preprocessing**:
-    *   HTML tags are removed using regular expressions.
-    *   Punctuation and numbers are removed.
-    *   Single characters and multiple spaces are eliminated.
-    *   Stopwords are removed.
-4.  **Preparing the Embedding Layer**:
-    *   The text data is tokenized and converted into sequences of integers.
-    *   The sequences are padded to a fixed length.
-    *   A 100-dimensional GloVe embedding matrix is created for the words in the vocabulary.
-5.  **Model Training**:
-    *   **Simple Neural Network**: A sequential model is built, compiled, and trained.
-    *   **Simple "Vanilla" RNN**: A sequential model with a `SimpleRNN` layer is built, compiled, and trained.
-    *   **Recurrent Neural Network (LSTM)**: A sequential model with an `LSTM` layer is built, compiled, and trained.
-6.  **Model Evaluation**: The accuracy and loss of all models are plotted over epochs for comparison.
+## Methodology
 
-## Results
+### 1. Data Preprocessing
 
-The performance of the three models on the test set is compared below. As expected, the RNN-based models outperform the simple neural network, with the LSTM achieving the highest accuracy due to its ability to better handle long-term dependencies and mitigate the vanishing gradient problem.
+Before feeding the text data into the models, several preprocessing steps were performed to clean and prepare the reviews:
+*   **Lowercasing**: All text was converted to lowercase.
+*   **HTML Tag Removal**: HTML tags (like `<br />`) were removed from the review text.
+*   **Punctuation and Number Removal**: All characters that are not alphabetic were removed.
+*   **Stopword Removal**: Common English stopwords (e.g., "the", "a", "an") were removed as they do not contribute much to the sentiment.
+*   **Tokenization**: The cleaned text was tokenized, meaning each review was split into a sequence of individual words.
+*   **Padding**: All sequences were padded to a fixed length of 100 to ensure uniform input size for the models.
 
-| Model                 | Test Score (Loss) | Test Accuracy |
-| :-------------------- | :---------------- | :------------ |
-| Simple Neural Network | 0.568             | 74.44%        |
-| Simple "Vanilla" RNN  | ~0.415            | ~81.50%       |
-| LSTM                  | 0.315             | 86.40%        |
+### 2. Word Embeddings
 
-*(Note: The Simple RNN result is an approximation based on typical performance. You can get the exact score by running the provided code.)*
+To represent words numerically, this project uses **GloVe (Global Vectors for Word Representation)**, a pre-trained word embedding model.
+*   The 100-dimensional GloVe embeddings (`glove.6B.100d.txt`) were loaded.
+*   An embedding matrix was created, which maps each word in our vocabulary to its corresponding 100-dimensional vector from GloVe. This matrix is used as the weights for the embedding layer in our neural network models.
+*   The embedding layer is set to be non-trainable to leverage the pre-trained knowledge.
 
-## Getting Started
+### 3. Model Architectures
 
-To run this project, you need to have Python and the necessary libraries installed.
+Four different neural network models were built and compared for the sentiment analysis task.
 
-### Prerequisites
+#### a) Simple Neural Network (Baseline)
 
-*   Python 3.x
-*   Jupyter Notebook or JupyterLab
+As a baseline, a simple feedforward neural network was created. This model does not consider the sequential nature of the text.
+*   **Architecture**:
+    1.  **Embedding Layer**: Converts the input sequences of word indices into dense vectors using the pre-trained GloVe embeddings.
+    2.  **Flatten Layer**: Flattens the 3D output from the embedding layer into a 2D tensor.
+    3.  **Dense Layer**: A single output neuron with a sigmoid activation function to predict the sentiment probability (positive or negative).
 
-### Installation
+#### b) Recurrent Neural Networks (RNNs)
 
-1.  Clone this repository:
+Recurrent Neural Networks (RNNs) are designed to work with sequential data. They maintain an internal "memory" or hidden state that captures information about previous elements in the sequence, making them suitable for natural language processing tasks.
+
+<img src="https://tse2.mm.bing.net/th/id/OIP.GoGlfx61U95Mw7gaY7wOeQHaDr?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Simple RNN" width="600"/>
+
+##### **i. Simple RNN**
+
+This is the most basic form of an RNN. The output at each timestep is a function of the current input and the hidden state from the previous timestep. While effective for short sequences, Simple RNNs suffer from the **vanishing gradient problem**, which makes it difficult for them to learn long-term dependencies in the data.
+*   **Architecture**:
+    1.  **Embedding Layer**
+    2.  **SimpleRNN Layer**: A SimpleRNN layer with 128 units to process the sequence.
+    3.  **Dense Layer**: A single output neuron with a sigmoid activation function.
+
+##### **ii. Long Short-Term Memory (LSTM)**
+
+LSTMs are an advanced type of RNN specifically designed to overcome the vanishing gradient problem and learn long-term dependencies. This is achieved through a more complex internal structure that includes "gates" to regulate the flow of information.
+
+
+**Gates in an LSTM Cell:**
+*   **Forget Gate (f<sub>t</sub>)**: Decides what information to discard from the cell state. It looks at the previous hidden state (h<sub>t-1</sub>) and the current input (x<sub>t</sub>) and outputs a number between 0 and 1 for each number in the cell state. A 1 means "completely keep this," while a 0 means "completely get rid of this."
+*   **Input Gate (i<sub>t</sub>)**: Decides what new information to store in the cell state. It has two parts: a sigmoid layer that decides which values to update and a tanh layer that creates a vector of new candidate values that could be added to the state.
+*   **Output Gate (o<sub>t</sub>)**: Decides what the next hidden state should be. It runs a sigmoid layer which decides what parts of the cell state to output, then puts the cell state through a tanh function and multiplies it by the output of the sigmoid gate.
+
+*   **Architecture**:
+    1.  **Embedding Layer**
+    2.  **LSTM Layer**: An LSTM layer with 128 units.
+    3.  **Dropout Layer**: A dropout layer with a rate of 0.2 to prevent overfitting.
+    4.  **LSTM Layer**: A second LSTM layer with 100 units.
+    5.  **Dense Layer**: A single output neuron with a sigmoid activation function.
+
+##### **iii. Gated Recurrent Unit (GRU)**
+
+GRUs are a newer and simpler variant of LSTMs. They also use gates to manage information flow but have a less complex architecture, making them computationally more efficient.
+
+<img src="https://cdn-images-1.medium.com/max/1600/1*yBXV9o5q7L_CvY7quJt3WQ.png" alt="LSTM vs GRU Cell" width="600"/>
+
+**Gates in a GRU Cell:**
+*   **Update Gate (z<sub>t</sub>)**: This single gate serves the purpose of both the forget and input gates in an LSTM. It decides how much of the past information to keep and how much new information to let in.
+*   **Reset Gate (r<sub>t</sub>)**: This gate determines how much of the past information to forget when computing the new state.
+
+Because GRUs have fewer parameters than LSTMs, they often train faster while providing comparable performance.
+
+*   **Architecture**:
+    1.  **Embedding Layer**
+    2.  **GRU Layer**: A GRU layer with 128 units.
+    3.  **Dropout Layer**: A dropout layer with a rate of 0.2.
+    4.  **GRU Layer**: A second GRU layer with 100 units.
+    5.  **Dense Layer**: A single output neuron with a sigmoid activation function.
+
+---
+
+## Model Performance
+
+The performance of each model was evaluated on the test set. The accuracy scores are summarized below.
+
+| Model | Test Score (Loss) | Test Accuracy |
+| :--- | :--- | :--- |
+| **Simple Neural Network** | 0.5611 | **74.91%** |
+| **Simple RNN** | 0.5766 | **70.39%** |
+| **LSTM** | 0.3240 | **86.93%** |
+| **GRU** | 0.3207 | **87.34%** |
+
+### Analysis
+
+*   The **Simple RNN** performed the worst, which is likely due to the vanishing gradient problem, making it difficult to capture long-range dependencies in the text.
+*   The **Simple Neural Network** provided a decent baseline but was outperformed by the more advanced RNN architectures that can understand sequence.
+*   **LSTM** and **GRU** models performed significantly better than the other two. This highlights their effectiveness in capturing the context and long-term dependencies within the movie reviews, which is crucial for sentiment analysis.
+*   The **GRU** model achieved the highest accuracy, demonstrating that its simpler architecture can be just as, if not more, effective than LSTM for this particular task, with the added benefit of being computationally more efficient.
+
+---
+
+## How to Run
+
+1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/your-username/your-repository-name.git
+    git clone https://github.com/RAHULREDDYYSR/SentimentAnalysis_Using_NN-RNN.git
     ```
-2.  Install the required libraries. You will need to make sure you have `scikit-learn` installed as it was missing in the initial setup.
+2.  **Install dependencies:**
     ```bash
-    pip install pandas numpy nltk tensorflow scikit-learn seaborn matplotlib
-    ```
-3.  Download the NLTK stopwords:
+    pip install pandas numpy tensorflow scikit-learn seaborn nltk matplotlib
+    ```3.  **Download NLTK stopwords:**
+    In a Python interpreter, run:
     ```python
     import nltk
     nltk.download('stopwords')
     ```
-4.  Download the GloVe pre-trained word embeddings (`glove.6B.100d.txt`) from the [Stanford NLP website](https://nlp.stanford.edu/projects/glove/). Place the file in the same directory as the notebook.
+4.  **Download GloVe Embeddings:**
+    *   Download the `glove.6B.100d.txt` file from the [GloVe website](https://nlp.stanford.edu/projects/glove/).
+    *   Place it in the appropriate data directory as referenced in the notebook.
+5.  **Download the Dataset:**
+    *   Download the `IMDB_Dataset.csv` file from [Kaggle](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews).
+    *   Ensure the file path in the notebook points to the correct location of the dataset.
+6.  **Run the Jupyter Notebook:**
+    Launch Jupyter Notebook and open the `SentimentAnalysis_using_NN&RNN's.ipynb` file. Run the cells sequentially.
 
-## Usage
-
-1.  Open the Jupyter Notebook:
-    ```bash
-    jupyter notebook SentimentAnalysis_using_NN_LSTN.ipynb
-    ```
-2.  Ensure that the dataset file (`IMDB_Dataset.csv`) and the GloVe embeddings file (`glove.6B.100d.txt`) are in the same directory.
-3.  Run the cells in the notebook sequentially to see the data preprocessing, model training, and evaluation for all three architectures.
-
-## Contributing
-
-Contributions are welcome! If you have any suggestions for improvements or find any issues, please feel free to open an issue or submit a pull request.
+### Dependencies
+*   pandas
+*   numpy
+*   re
+*   nltk
+*   tensorflow (keras)
+*   scikit-learn
+*   seaborn
+*   matplotlib
